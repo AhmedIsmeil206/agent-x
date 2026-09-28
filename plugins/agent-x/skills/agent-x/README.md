@@ -9,7 +9,7 @@ Global skill (single machine): `bash global/install.sh` from the source folder. 
 
 ## Commands (plugin names; the global install uses `/agent-x-<name>`)
 `/agent-x:agent-x <Jira key | spec | text>` · `/agent-x:init` · `/agent-x:models` · `/agent-x:spec` ·
-`/agent-x:review` · `/agent-x:audit` · `/agent-x:resume <id>` · `/agent-x:rollback <id>`
+`/agent-x:review` · `/agent-x:audit` · `/agent-x:resume <id>` · `/agent-x:rollback <id>` · `/agent-x:guide`
 
 ## Team use of `.agent-x/`
 Commit: `project.md`, `lessons.md`, `CONTEXT.md`, `adr/`, `specs/`, `follow-ups.md`.

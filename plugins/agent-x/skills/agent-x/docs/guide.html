@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent-x Run Sequence</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+:root{--bg:#f6f7f9;--surface:#ffffff;--ink:#16202b;--muted:#5b6673;--line:#d8dde3;--accent:#2f5d8a;--chip:#eaf0f6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141a;--surface:#161d25;--ink:#e6ebf0;--muted:#98a4b1;--line:#2a3440;--accent:#7fb0de;--chip:#1d2835;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141a;--surface:#161d25;--ink:#e6ebf0;--muted:#98a4b1;--line:#2a3440;--accent:#7fb0de;--chip:#1d2835;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:20px;padding-block:32px 56px;display:grid;gap:32px}
+h1{font:600 clamp(26px,4vw,36px)/1.15 Fraunces,Georgia,serif;margin:0;text-wrap:balance}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:600}
+h3{font-size:15px;margin:0 0 6px}
+.lede{color:var(--muted);max-width:72ch;margin:6px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{font-size:13px;color:var(--accent);text-decoration:none;background:var(--chip);padding:4px 10px;border-radius:999px}
+nav a:focus-visible,nav a:hover{outline:2px solid var(--accent);outline-offset:1px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.scroll{overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--bg)}
+.card b{display:block;font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--accent);margin-bottom:4px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td code,p code,li code{font-family:"IBM Plex Mono",monospace;font-size:13px}
+td:first-child{white-space:nowrap}
+.tier{font-family:"IBM Plex Mono",monospace;font-size:12px;padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--accent);white-space:nowrap}
+.group{font-weight:600;color:var(--ink);background:var(--bg)}
+pre.cmd{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font:13px/1.6 "IBM Plex Mono",monospace}
+.steps{display:grid;gap:14px}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+pre.mermaid{margin:0;background:transparent}
+ol,ul{margin:0;padding-inline-start:20px}
+li{margin-block:4px}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Agent-x run sequence</h1>
+<p class="lede" style="font-family:'IBM Plex Mono',monospace;font-size:13px;margin-top:8px">Version 2.3.0 · 22 agents · 8 commands · github.com/AhmedIsmeil206/agent-x</p>
+<p class="lede">A multi-agent engineering pipeline for Claude Code, for any stack and language. It starts from a Jira card or a spec and ends with a merged pull request. Only <code>implementer</code> edits code and only <code>git-manager</code> runs git. You approve the plan, the final result, the reviewers and the merge.</p>
+</header>
+
+<nav aria-label="Sections">
+<a href="#install">Install</a><a href="#start">First use</a><a href="#flow">Sequence</a><a href="#commands">Commands</a><a href="#agents">Agents</a><a href="#files">Repo files</a><a href="#budget">Token budget</a><a href="#control">Controls</a>
+</nav>
+
+<section id="install">
+<h2>Install</h2>
+<div class="steps">
+<div class="panel">
+<h3>1. Install it</h3>
+<pre class="cmd">claude plugin marketplace add AhmedIsmeil206/agent-x
+claude plugin install agent-x@agent-x</pre>
+<p class="lede">Restart Claude Code. The first <code>/agent-x:agent-x</code> run checks the machine and offers to install git, Node, gh, uv, graphify and the MCP servers (Chrome DevTools, Atlassian, Figma, PAL), asking before each one, so each person only gets what they use.</p>
+</div>
+<div class="panel">
+<h3>2. Check it works (once)</h3>
+<pre class="cmd">P="$(ls -d ~/.claude/plugins/cache/agent-x/agent-x/*/ | tail -1)skills/agent-x/evals"
+bash "$P/run.sh" "$P/fixtures/web-mini" "docs/spec-discount.md"</pre>
+<p class="lede">Runs the structure check, then one real dry run on a small bundled sample project with a discount-code spec. It checks that a plan and tickets were written, and that no branch or source file was touched. It spends one dry run of tokens.</p>
+</div>
+<div class="panel">
+<h3>3. Updates</h3>
+<pre class="cmd">claude plugin marketplace update agent-x
+claude plugin update agent-x@agent-x</pre>
+</div>
+</div>
+</section>
+
+<section id="start">
+<h2>First use in a repo</h2>
+<div class="grid">
+<div class="card"><b>1 · /agent-x:models</b><p>Once per machine. Finds Claude tiers, PAL MCP models and CLIs like gemini, codex and ollama, and asks which ones may do what.</p></div>
+<div class="card"><b>2 · /agent-x:init</b><p>Once per repo. Scans packages, commands, conventions, rule files and the design system, sets up graphify, and writes <code>.agent-x/project.md</code> for you to confirm.</p></div>
+<div class="card"><b>3 · /agent-x:agent-x PROJ-123</b><p>Runs the pipeline on a Jira card, a spec path or pasted text. Add "dry run" to stop at the plan gate with nothing changed.</p></div>
+</div>
+</section>
+
+<section class="panel" id="flow">
+<h2>Full sequence (thorough loop shown; lean and the migration budget merge steps)</h2>
+<div class="scroll">
+<pre class="mermaid">
+flowchart TD
+  U([Jira card or spec]) --> C[Context<br/>setup check · project.md · lessons<br/>graphify update · usage feed]
+  C --> RR[requirements-reader]
+  RR --> MQ{{Migration?}}
+  MQ -- yes --> MT[Migration track · full mode<br/>migration-lead: scope · patterns<br/>MAPPING.md old ↔ new]
+  MQ -- no --> SB2{{New spec or<br/>bug in existing code?}}
+  SB2 -- new spec --> MO{Mode<br/>quick · standard · full}
+  SB2 -- bug --> BT[Bug track<br/>repro · expected vs actual<br/>last known good · severity]
+  BT --> BRC[root-cause-analyst first<br/>repro · bisect · cause · occurrences]
+  BRC --> PL
+  MT --> IN
+  MO --> IN{{INTAKE<br/>ACs · Figma? · base branch<br/>autonomy · Jira sync · dry run}}
+  IN --> FA[Facts in parallel<br/>discovery · source-analyzer<br/>design-fetcher · blueprint]
+  IN --> PA[product-analyst<br/>PM + business rounds]
+  PA --> PQ{{Answer the round}}
+  PQ -- frontier open, max 3 --> PA
+  FA --> PL
+  PQ -- frontier empty --> PL[planner<br/>PLAN.md + tickets]
+  PL --> SR[qa-tester<br/>spec-review]
+  SR --> PG{{PLAN GATE}}
+  PG -- changes, max 2 --> PL
+  PG -- dry run --> DRY([Stop, nothing changed])
+  PG -- approved --> BR[git-manager<br/>branch from base]
+  BR --> EU[ax env up<br/>scripted]
+
+  subgraph TK [Per ticket, in dependency order]
+    EU --> TP[qa-tester test-plan<br/>test cases + red tests]
+    TP --> IM[implementer<br/>TDD red to green]
+    IM --> RV[code-reviewer · visual-verifier · a11y]
+    RV --> QX[qa-tester execute]
+    QX --> BG{Bugs or<br/>blocking findings?}
+    BG -- yes --> RCA[root-cause-analyst]
+    RCA --> FX[implementer<br/>fix the class + test]
+    FX --> QV[qa-tester verify]
+    QV -- reopened --> RCA
+    QV --> BG
+    BG -- no --> CM[ax commit<br/>scripted, no model]
+  end
+
+  CM -- next ticket --> TP
+  CM -- all done --> AU[security · a11y · integration<br/>qa-tester regression · cutover]
+  AU -- blocking --> RCA
+  AU --> FG{{FINAL GATE<br/>board · scores · cost}}
+  FG --> SB[git-manager<br/>sync base]
+  SB --> RVW{{Reviewers?}}
+  RVW --> PR[git-manager<br/>push + PR]
+
+  subgraph PRL [After the PR, max 3 rounds each]
+    PR --> CI{CI green and<br/>review approved?}
+    CI -- no --> RCA2[root-cause → fix → verify]
+    RCA2 --> PS[commit · sync · push · reply]
+    PS --> CI
+  end
+
+  CI -- yes --> MG{{Merge now?}}
+  MG --> ME[git-manager merge]
+  ME --> CL[doc-writer<br/>lessons · cost report<br/>environment down]
+  CL --> DONE([Done])
+
+  classDef gate fill:#b4532a,stroke:#b4532a,color:#fff;
+  classDef writer fill:#2f5d8a,stroke:#2f5d8a,color:#fff;
+  classDef git fill:#6b4fa0,stroke:#6b4fa0,color:#fff;
+  classDef rca fill:#a33b4a,stroke:#a33b4a,color:#fff;
+  classDef qa fill:#1f7a7a,stroke:#1f7a7a,color:#fff;
+  classDef term fill:#2e7d5b,stroke:#2e7d5b,color:#fff;
+  class MQ,SB2,IN,PQ,PG,FG,RVW,MG gate;
+  class BRC rca;
+  class IM,FX writer;
+  class BR,CM,SB,PR,PS,ME git;
+  class RCA,RCA2 rca;
+  class SR,TP,QX,QV qa;
+  class U,DONE,DRY term;
+</pre>
+</div>
+<div class="key" style="margin-top:14px">
+<span><i class="sw" style="background:#2f5d8a"></i>Edits code</span>
+<span><i class="sw" style="background:#6b4fa0"></i>Runs git</span>
+<span><i class="sw" style="background:#1f7a7a"></i>QA</span>
+<span><i class="sw" style="background:#a33b4a"></i>Root cause</span>
+<span><i class="sw" style="background:#b4532a"></i>You decide</span>
+</div>
+</section>
+
+<section id="commands">
+<h2>Commands</h2>
+<div class="panel scroll">
+<table>
+<thead><tr><th>Command</th><th>What it does</th><th>When to use it</th></tr></thead>
+<tbody>
+<tr><td><code>/agent-x:agent-x &lt;input&gt;</code></td><td>The full pipeline. Input: a Jira key or URL, a spec file, a doc link, or pasted text. Say "dry run" to stop at the plan gate.</td><td>Any feature, fix, refactor, migration or design clone.</td></tr>
+<tr><td><code>/agent-x:init</code></td><td>Scans the repo and writes <code>.agent-x/project.md</code>: packages, commands, conventions, rule files, git, Jira, environment, autonomy. Offers to set up graphify.</td><td>Once per repo, and again after big structural changes.</td></tr>
+<tr><td><code>/agent-x:models</code></td><td>Builds the model registry and asks which models may summarize, give second opinions or research.</td><td>Once per machine, and when you add a model or API key.</td></tr>
+<tr><td><code>/agent-x:spec</code></td><td>Writes a build-ready spec with a pre-seed block, without writing code.</td><td>Before a sprint, or to hand work to someone else.</td></tr>
+<tr><td><code>/agent-x:review</code></td><td>Reviews a diff, branch or PR on two axes (spec and standards), plus security and a11y when relevant.</td><td>Reviewing any PR, including ones agent-x didn't make.</td></tr>
+<tr><td><code>/agent-x:audit</code></td><td>Report-only security and accessibility audit of a path or feature.</td><td>Before a release, or on sensitive areas.</td></tr>
+<tr><td><code>/agent-x:resume &lt;id&gt;</code></td><td>Upgrades the run-state if needed and continues from the last checkpoint.</td><td>After a limit, a new session, or a stop at a gate.</td></tr>
+<tr><td><code>/agent-x:rollback &lt;id&gt;</code></td><td>Opens a revert PR and removes the cutover entry together, then marks the run Reverted.</td><td>When a merged run broke something.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="agents">
+<h2>Agents (22)</h2>
+<p class="lede" style="margin-bottom:12px">You don't call agents yourself: the orchestrator dispatches them. Each tier below is only the default: the model and effort for every dispatch are recalculated from the task's criticality, the ticket's complexity band and your session usage.</p>
+<div class="panel scroll">
+<table>
+<thead><tr><th>Agent</th><th>Tier</th><th>What it does</th><th>Runs when</th></tr></thead>
+<tbody>
+<tr class="group"><td colspan="4">Input and discovery</td></tr>
+<tr><td><code>requirements-reader</code></td><td><span class="tier">sonnet</span></td><td>Turns a Jira card, spec file, doc link or paste into an intake draft, including Figma links and open questions. Creates follow-up Jira issues only when you approve.</td><td>Start of every run</td></tr>
+<tr><td><code>product-analyst</code></td><td><span class="tier">opus</span></td><td>Asks PM and business questions in rounds, each with a recommended answer: users, metrics, MVP, rules, edge cases, compliance, rollout. Looks up facts itself.</td><td>After intake, before planning</td></tr>
+<tr><td><code>discovery</code></td><td><span class="tier">haiku</span></td><td>Maps where the work belongs, what to reuse and which example to copy in the target repo.</td><td>Phase A</td></tr>
+<tr><td><code>source-analyzer</code></td><td><span class="tier">sonnet</span></td><td>Extracts the behavior to preserve from legacy or existing code into a numbered functionality inventory.</td><td>Phase A, when behavior exists</td></tr>
+<tr><td><code>design-fetcher</code></td><td><span class="tier">sonnet</span></td><td>Captures a Figma node, live page or screenshots as measured styles, states and design tokens.</td><td>Phase A, when a design is set</td></tr>
+<tr><td><code>migration-lead</code></td><td><span class="tier">opus</span></td><td>Checks the legacy scope, detects migration patterns, audits the inventory, reconciles shared modules, builds the old ↔ new MAPPING.md and drafts the cutover.</td><td>Migration runs only</td></tr>
+<tr class="group"><td colspan="4">Planning</td></tr>
+<tr><td><code>blueprint</code></td><td><span class="tier">sonnet</span></td><td>Maps the work onto existing modules and the project's design system: files, contracts, data layer, components and tokens, shared homes.</td><td>End of Phase A</td></tr>
+<tr><td><code>planner</code></td><td><span class="tier">opus</span></td><td>Writes PLAN.md and small tickets with blocking edges, acceptance criteria and test seams, plus a self-audit.</td><td>Before the plan gate</td></tr>
+<tr><td><code>task-router</code></td><td><span class="tier">haiku</span></td><td>Picks the cheapest fitting agent and model for work the routing table doesn't cover.</td><td>Only when routing is unclear</td></tr>
+<tr class="group"><td colspan="4">Build and quality</td></tr>
+<tr><td><code>implementer</code></td><td><span class="tier">opus</span></td><td>The only code writer. Builds one ticket at a time, test-first, following the project's own rules and nearest examples.</td><td>Each ticket, each fix</td></tr>
+<tr><td><code>qa-tester</code></td><td><span class="tier">sonnet</span></td><td>Staff QA: reviews specs for testability, writes test cases first, drives the real app, files bug tickets, verifies fixes, runs regression.</td><td>Before and after each ticket, and at the end</td></tr>
+<tr><td><code>code-reviewer</code></td><td><span class="tier">sonnet</span></td><td>Reviews spec fidelity and standards separately and scores structure. Blocking findings become bug tickets.</td><td>Each ticket</td></tr>
+<tr><td><code>root-cause-analyst</code></td><td><span class="tier">opus</span></td><td>Builds a repro, ranks hypotheses, finds the cause and every other place it occurs, and specifies a fix for the whole class.</td><td>Every bug, failing check or CI failure</td></tr>
+<tr><td><code>visual-verifier</code></td><td><span class="tier">opus</span></td><td>Renders the design and the build side by side and scores UI fidelity per element, state and breakpoint.</td><td>UI tickets with a design</td></tr>
+<tr><td><code>a11y-auditor</code></td><td><span class="tier">sonnet</span></td><td>Checks keyboard, focus, roles, contrast, touch targets and RTL for web and mobile.</td><td>UI work, final checks</td></tr>
+<tr><td><code>security-auditor</code></td><td><span class="tier">opus</span></td><td>Checks secrets, auth, injection, XSS, insecure storage and data exposure for the stack in use.</td><td>Final checks, backend always</td></tr>
+<tr><td><code>integration-tester</code></td><td><span class="tier">sonnet</span></td><td>Checks contract diffs, cross-feature flows, links and deep links, and the full suite for regressions.</td><td>Final checks</td></tr>
+<tr class="group"><td colspan="4">Delivery and support</td></tr>
+<tr><td><code>environment</code></td><td><span class="tier">haiku</span></td><td>Starts and stops the dev server, simulator and docker services from project.md, and waits until they're healthy.</td><td>Before the first check that needs a running app</td></tr>
+<tr><td><code>git-manager</code></td><td><span class="tier">sonnet</span></td><td>Branch, base sync, push, PR with reviewers, CI status, review comments, replies, merge and revert, always with your chosen values.</td><td>After plan approval, per ticket, PR and merge</td></tr>
+<tr><td><code>deploy-cutover</code></td><td><span class="tier">sonnet</span></td><td>Adds or removes the route, flag or release entry defined in project.md, lowest environment first.</td><td>Only when project.md defines a cutover</td></tr>
+<tr><td><code>llm-broker</code></td><td><span class="tier">haiku</span></td><td>Keeps the model registry and runs summarizing, second opinions or research on external models. Never edits code.</td><td>When the model policy sends work outside Claude</td></tr>
+<tr><td><code>doc-writer</code></td><td><span class="tier">haiku</span></td><td>Writes the run log, CONTEXT.md, decision records, follow-ups and lessons from root causes and your corrections.</td><td>Intake and close</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="files">
+<h2>What agent-x keeps in each repo</h2>
+<div class="panel scroll">
+<table>
+<thead><tr><th>Path</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>.agent-x/project.md</code></td><td>Packages and profiles, commands, conventions, rule files, git, Jira, environment, autonomy, migration and cutover settings.</td></tr>
+<tr><td><code>.agent-x/lessons.md</code></td><td>Rules learned from root causes and your corrections. The planner reads it every run.</td></tr>
+<tr><td><code>.agent-x/CONTEXT.md</code> · <code>adr/</code></td><td>Domain glossary and decision records from discovery.</td></tr>
+<tr><td><code>.agent-x/runs/&lt;YYMMDD&gt;-&lt;user&gt;-&lt;slug&gt;/</code></td><td>run-state.json, intake, PLAN.md, <code>tickets/</code> (T-, BUG-), board.md, HANDOFF.md, LOG.md. Per person and git-ignored, so teammates never collide.</td></tr>
+<tr><td><code>runs/&lt;id&gt;/MAPPING.md</code></td><td>Migration runs only: the old ↔ new mapping, row by row, with status and evidence. A summary goes into the PR.</td></tr>
+<tr><td><code>.agent-x/follow-ups.md</code> · <code>specs/</code></td><td>Approved follow-ups without Jira, and outputs of <code>/agent-x:spec</code>.</td></tr>
+<tr><td>Commit vs ignore</td><td>Commit <code>project.md</code>, <code>lessons.md</code>, <code>CONTEXT.md</code>, <code>adr/</code>, <code>specs/</code>, <code>follow-ups.md</code> so the team shares them. Ignore <code>runs/</code> and <code>graphify-out/</code>.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="budget">
+<h2>Token budget and expected consumption (lean by default)</h2>
+<div class="panel scroll">
+<table>
+<thead><tr><th>Run</th><th>Dispatches</th><th>Tokens</th><th>How it keeps the cost down</th></tr></thead>
+<tbody>
+<tr><td>Dry run (stops at plan gate)</td><td>4–6</td><td>100k–250k</td><td>Reader, merged discovery, one question round, planner and context pack.</td></tr>
+<tr><td>Quick fix (S)</td><td>1–2</td><td>40k–110k</td><td>Solo: the orchestrator makes the change test-first and runs the tests, then one independent Haiku or Sonnet verifier checks it.</td></tr>
+<tr><td>Bug in existing code (S)</td><td>1–2</td><td>50k–140k</td><td>Root cause first (skipped if the error explains itself), solo fix with a failing regression test first, one verifier.</td></tr>
+<tr><td>Feature, 4 M tickets</td><td>9–12</td><td>0.35M–0.75M</td><td>Batched test plans, S tickets solo and batched, M tickets with implementer and parallel review and QA, all reading one context pack.</td></tr>
+<tr><td>Migration of one page</td><td>16–24</td><td>0.6M–1.4M</td><td>One extraction pass, legacy-scoped graphify, design captured once, scripted style diffs, change-only discovery, section tickets, final checks once. Later pages reuse the shared shell and cost less.</td></tr>
+<tr><td>Large, 8 L tickets</td><td>30–45</td><td>1.3M–3.2M</td><td>Full per-ticket loop for L. Only S tickets inside the run are solo or batched.</td></tr>
+</tbody>
+</table>
+<p class="lede" style="margin-top:12px">These are estimates, not measurements: each dispatch is assumed to process 15k–50k tokens. About 80–90% of that is cached context being re-read, which counts far less against your plan than new input or output. agent-x also adds about 2,300 tokens to every Claude Code session for the agent and skill descriptions. <code>balanced</code> costs about 1.4× lean and <code>thorough</code> about 2.5× lean; migrations use their own migration budget unless you pick thorough. Bugs found during a run add 2–4 dispatches each. After your first run, the cost report and <code>/usage</code> give the real numbers.</p>
+</div>
+<div class="grid" style="margin-top:12px">
+<div class="card"><b>Solo mode (lean)</b><p>For small tickets and small bugs, the orchestrator is the implementer: same rules, test-first, then one independent verifier that sees only the diff, ACs and tests. Solo is never used for M or larger tickets, auth, payments, data, security, migrations or UI with a design target.</p></div>
+<div class="card"><b>Batching and context pack</b><p>Small tickets in the same area are built and verified together, each still with its own tests and commit. The planner writes one context pack of files, patterns and commands that every later step reads, so nothing is discovered twice.</p></div>
+<div class="card"><b>Migration budget</b><p><code>migration-lead</code> extracts scope, patterns, inventory and the first mapping in one pass. A script diffs computed styles between the legacy page and the build, so <code>visual-verifier</code> only judges the mismatches. The 98% bars, mapping and gates still apply.</p></div>
+<div class="card"><b>No-model steps</b><p><code>ax.mjs</code> commits tickets (refuses the base branch, secret files and files outside the lock), starts and stops the dev server, rebuilds the board, scores complexity, checks mapping coverage and records cost per dispatch. None of these use a model.</p></div>
+<div class="card"><b>Output filter</b><p>A hook trims test, build and lint output to failures plus a summary, and keeps the exit code. In a test, a 203-line run became 28 lines. Turn it off with <code>Filter: off</code>.</p></div>
+<div class="card"><b>Small reports</b><p>Agents return 300 words at most, with file:line references. Long detail goes to <code>runs/&lt;id&gt;/reports/</code> and is read only when a gate needs it.</p></div>
+<div class="card"><b>Cheaper defaults</b><p>QA and code review default to Sonnet, and move up to Opus only for L or XL tickets, contracts, security or migrations.</p></div>
+</div>
+</section>
+
+<section id="control">
+<h2>Controls</h2>
+<div class="grid">
+<div class="card"><b>Autonomy</b><p>high-touch, normal or gates-only sets how often it stops to ask. The plan and final gates, base branch, reviewers, merge and anything irreversible are always asked.</p></div>
+<div class="card"><b>Model guard</b><p>Mechanical work goes to Haiku or a cheap external model, bounded work to Sonnet, critical work to Opus. It moves up one tier after a failure. Critical work is never downgraded.</p></div>
+<div class="card"><b>Adaptive sizing</b><p>Each run and ticket gets a complexity band (S, M, L, XL) scored from the Jira card or spec: story points, ACs, contracts, risk areas, design target, packages and open decisions. The band and your session usage set each agent's model and effort (low to max). XL tickets are split.</p></div>
+<div class="card"><b>Session limits</b><p>The status-line feed tracks usage. At 50% it drops optional work, at 70% it writes a handoff and asks you to resume fresh, at 85% it stops.</p></div>
+<div class="card"><b>Caps</b><p>3 back-edges per phase, 2 inner loops per node, 2 plan changes, 3 rounds per bug, per CI loop and per review loop, plus the run budget.</p></div>
+<div class="card"><b>Tickets and bugs</b><p>A ticket is done only when its ACs and test cases pass, no blocker, critical or major bugs are open, review is clean and it's committed. Only the agent that found a bug can close it.</p></div>
+<div class="card"><b>Lint hook</b><p>Formats only the file just edited, when the project has that formatter. Turn it off per repo with <code>Hook: off</code> in project.md, or per shell with <code>AGENTX_HOOK=0</code>.</p></div>
+<div class="card"><b>Project first</b><p>The repo's own rules, CLAUDE.md, lint config and nearest examples override agent-x's defaults.</p></div>
+<div class="card"><b>Spec or bug</b><p>Right after the migration question, it asks whether this is a new spec or a bug in existing code. A bug gets its own track: repro steps, expected versus actual, last known good version and severity, then root-cause analysis before any plan. The fix is one ticket with a failing regression test written first. That's about 3 dispatches in lean mode.</p></div>
+<div class="card"><b>Migration mapping</b><p>Every migration has a MAPPING.md linking each legacy route, file, endpoint, field, rule, event, text, permission and SEO tag to its new location. Each row has a status (mapped, changed, merged, split, dropped, new) and the evidence that proves it. The final gate needs zero pending rows. The mapping also drives drift checks and rollback.</p></div>
+<div class="card"><b>Your design system</b><p>Every UI change, migrations and design clones included, uses the project's own components, variants and tokens. Legacy widgets map to them and are never copied. New tokens or components need your approval at the plan gate.</p></div>
+</div>
+</section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', flowchart: { useMaxWidth: false } });
+</script>
+</body>
+</html>

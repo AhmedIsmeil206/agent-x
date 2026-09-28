@@ -42,6 +42,10 @@
 - Any language: profiles/languages.md toolchain map; generic profile covers every language; lint hook formats
   Go, Rust, Kotlin, Swift, Dart, Ruby, PHP, Elixir, C#, C/C++, Scala besides JS/TS and Python.
 
+## 2.4.0 — 2026-09-28
+- Visual guide ships with the plugin (docs/guide.html) and opens with /agent-x:guide; also docs/index.html in
+  the repo for GitHub Pages.
+
 ## 2.3.0 — 2026-09-28
 - Migration budget: single extraction dispatch, legacy-scoped graphify, capture once, scripted style diffs
   (setup/style-diff.mjs, Playwright), one change-only discovery round, section tickets, final checks once.

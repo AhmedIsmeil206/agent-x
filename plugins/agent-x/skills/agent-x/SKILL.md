@@ -145,4 +145,4 @@ session with `/agent-x:resume <id>`; at ≥85% stop after the current call. Neve
     system (`references/design-system.md`), in migrations and design clones too.
 
 Sub-skills: `/agent-x:init` · `/agent-x:spec` · `/agent-x:review` · `/agent-x:audit` · `/agent-x:resume` ·
-`/agent-x:rollback` · `/agent-x:models`. Migration playbooks: `references/migration-patterns.md`.
+`/agent-x:rollback` · `/agent-x:models` · `/agent-x:guide` (opens the visual guide). Migration playbooks: `references/migration-patterns.md`.
