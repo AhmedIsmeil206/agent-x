@@ -2,4 +2,5 @@
   "PostToolUse": [ { "matcher": "Write|Edit|MultiEdit",
     "hooks": [ { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/skills/agent-x/hooks/quality-check.mjs\"", "timeout": 60 } ] } ],
   "PreToolUse": [ { "matcher": "Bash",
-    "hooks": [ { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/agent-x/hooks/filter-output.sh\"", "timeout": 10 } ] } ] } }
+    "hooks": [ { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/skills/agent-x/hooks/guard.mjs\"", "timeout": 10 },
+               { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/agent-x/hooks/filter-output.sh\"", "timeout": 10 } ] } ] } }

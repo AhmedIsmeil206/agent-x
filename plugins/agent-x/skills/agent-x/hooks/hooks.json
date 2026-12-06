@@ -5,6 +5,15 @@
         "matcher": "Write|Edit|MultiEdit",
         "hooks": [{ "type": "command", "command": "node \"<AGENTX_HOME>/hooks/quality-check.mjs\"", "timeout": 60 }]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "node \"<AGENTX_HOME>/hooks/guard.mjs\"", "timeout": 10 },
+          { "type": "command", "command": "bash \"<AGENTX_HOME>/hooks/filter-output.sh\"", "timeout": 10 }
+        ]
+      }
     ]
   }
 }

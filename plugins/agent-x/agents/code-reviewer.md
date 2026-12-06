@@ -31,5 +31,9 @@ Within those axes, check each dimension once:
 
 Every blocking finding states the suspected cause so root-cause-analyst can start from it.
 
+Before reporting any blocking finding, re-read the cited lines (or re-run the cited command); drop what doesn't
+survive (`references/evidence.md` §5). Check the PR/ticket claims: a check claimed without evidence in run-state
+`checks` is blocking. Verdict: **APPROVE / APPROVE WITH NITS / CHANGES REQUESTED**.
+
 Output: findings as **blocking / should-fix / nit** with file:line and a concrete fix; the structure
 score with the checklist table. Never edit code; never flip your own verdict within one invocation.

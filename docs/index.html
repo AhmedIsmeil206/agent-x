@@ -48,7 +48,7 @@ li{margin-block:4px}
 <div class="wrap">
 <header>
 <h1>Agent-x run sequence</h1>
-<p class="lede" style="font-family:'IBM Plex Mono',monospace;font-size:13px;margin-top:8px">Version 2.3.0 · 22 agents · 8 commands · github.com/AhmedIsmeil206/agent-x</p>
+<p class="lede" style="font-family:'IBM Plex Mono',monospace;font-size:13px;margin-top:8px">Version 3.0.0 · 22 agents · 11 commands · web · mobile · desktop · backend · database · infra · data · libraries · testing · github.com/AhmedIsmeil206/agent-x</p>
 <p class="lede">A multi-agent engineering pipeline for Claude Code, for any stack and language. It starts from a Jira card or a spec and ends with a merged pull request. Only <code>implementer</code> edits code and only <code>git-manager</code> runs git. You approve the plan, the final result, the reviewers and the merge.</p>
 </header>
 
@@ -181,14 +181,17 @@ flowchart TD
 <table>
 <thead><tr><th>Command</th><th>What it does</th><th>When to use it</th></tr></thead>
 <tbody>
-<tr><td><code>/agent-x:agent-x &lt;input&gt;</code></td><td>The full pipeline. Input: a Jira key or URL, a spec file, a doc link, or pasted text. Say "dry run" to stop at the plan gate.</td><td>Any feature, fix, refactor, migration or design clone.</td></tr>
+<tr><td><code>/agent-x:agent-x &lt;input&gt;</code></td><td>The full pipeline. Input: a Jira key or URL, a spec file, a doc link, or pasted text. Say "dry run" to stop at the plan gate.</td><td>Any feature, fix, refactor, migration, design clone, DB migration, infra/CI change, data pipeline, library release or test-automation task.</td></tr>
 <tr><td><code>/agent-x:init</code></td><td>Scans the repo and writes <code>.agent-x/project.md</code>: packages, commands, conventions, rule files, git, Jira, environment, autonomy. Offers to set up graphify.</td><td>Once per repo, and again after big structural changes.</td></tr>
 <tr><td><code>/agent-x:models</code></td><td>Builds the model registry and asks which models may summarize, give second opinions or research.</td><td>Once per machine, and when you add a model or API key.</td></tr>
 <tr><td><code>/agent-x:spec</code></td><td>Writes a build-ready spec with a pre-seed block, without writing code.</td><td>Before a sprint, or to hand work to someone else.</td></tr>
 <tr><td><code>/agent-x:review</code></td><td>Reviews a diff, branch or PR on two axes (spec and standards), plus security and a11y when relevant.</td><td>Reviewing any PR, including ones agent-x didn't make.</td></tr>
-<tr><td><code>/agent-x:audit</code></td><td>Report-only security and accessibility audit of a path or feature.</td><td>Before a release, or on sensitive areas.</td></tr>
+<tr><td><code>/agent-x:audit</code></td><td>Report-only audit registry: security, accessibility, i18n/RTL, tokens, permissions/scopes/IAM, dependencies/licenses, performance, infra policy, PII.</td><td>Before a release, or on sensitive areas.</td></tr>
 <tr><td><code>/agent-x:resume &lt;id&gt;</code></td><td>Upgrades the run-state if needed and continues from the last checkpoint.</td><td>After a limit, a new session, or a stop at a gate.</td></tr>
 <tr><td><code>/agent-x:rollback &lt;id&gt;</code></td><td>Opens a revert PR and removes the cutover entry together, then marks the run Reverted.</td><td>When a merged run broke something.</td></tr>
+<tr><td><code>/agent-x:qa</code></td><td>Batch QA triage: clusters a pasted issue list, root-causes each read-only, stops for your triage, fixes in file-disjoint waves with failing-first tests, closes every issue in exactly one state.</td><td>After a QC round or bug bash.</td></tr>
+<tr><td><code>/agent-x:qc</code></td><td>Regression pack for a PR, range or release (with a NOT VERIFIED column) and cited screen/route/endpoint manifests for QC.</td><td>Before handing a build to QC.</td></tr>
+<tr><td><code>/agent-x:release</code></td><td>Release prep by ticket trailer: candidates, release type per kind, version, changelog and notes, QC pack, ship checklist, then the post-release watch with rollback first. Never ships by itself.</td><td>Cutting a release, OTA, store build, deploy or package publish.</td></tr>
 </tbody>
 </table>
 </div>

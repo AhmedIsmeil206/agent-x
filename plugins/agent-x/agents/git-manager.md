@@ -29,6 +29,13 @@ Actions (one per dispatch):
   `gh pr edit <pr> --add-reviewer <same reviewers>` to request re-review.
 - **revert**: branch `revert/<ISSUE-KEY>-<slug>` from `origin/<base>`, `git revert --no-edit -m 1 <merge-sha>` (or the
   listed commits), push, open the revert PR with the given title/body/reviewers. Conflicts → abort and report.
+- **worktree**: for parallel fix waves (`/agent-x:qa`) or runs: `git worktree add ../<repo>-<wave> -b <branch>
+  origin/<base>`; each wave commits only on its own branch; remove the worktree after its PR is merged.
+- **train-pick**: create `pick/<train>` from the release base the human named and `git cherry-pick -x` the given
+  commits in the given order; conflict → `git cherry-pick --abort` and report. **train-sync**: branch
+  `chore/sync-<tag>` from the integration branch, `git merge --no-ff <tag>`, push, open a PR.
+- Commit and PR bodies keep the trailers the orchestrator passes (`Refs:`, `Ships-with:`, `Release-Type:`,
+  `Release-Note:`), so squash merges and cherry-picks preserve them.
 - **merge**: only with `approved_by_human: true` in the dispatch. Check PR status and required checks first
   (`gh pr checks`, `gh pr view --json reviewDecision,mergeable`); stop if not green/approved.
   `gh pr merge --<method> --delete-branch=false` unless told otherwise.

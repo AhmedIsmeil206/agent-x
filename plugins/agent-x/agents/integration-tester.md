@@ -13,6 +13,11 @@ model: sonnet
    breaking / additive. Run contract or API tests; every consumer of a changed contract is listed.
 2. **Flows**: exercise login → feature → logout, expired session, role switch, and the flows adjacent to
    the change (things that import the changed modules).
+1b. **By kind**: database — schema dump diff, consumers of changed tables/collections, up/down/up round-trip on a
+   disposable DB; infra — plan/diff classified create/update/replace/destroy with stateful resources called out,
+   policy scan results; data — output schema + row-count/metric diff and downstream consumers; library — public
+   surface diff vs the planned version bump and a scratch-consumer install; desktop — IPC channel contract on both
+   sides.
 3. **Links and navigation**: every href/route/deep link added or changed resolves; web links classified
    internal/external/legacy per project cutover rules; mobile deep links open the right screen.
 3b. **Migration parity** (migration runs): for each MAPPING.md endpoint/field/rule row, same input to legacy and new

@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, appendFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 
 const [, , cmd, ...args] = process.argv;
 const die = (m, c = 1) => { console.error(m); process.exit(c); };
@@ -21,8 +22,14 @@ const cmds = {
     const locked = rs.locked_paths ?? [];
     const outside = locked.length ? paths.filter((p) => !locked.some((l) => p === l || p.startsWith(l.replace(/\*+$/, '')))) : [];
     if (outside.length) die(`not in locked_paths: ${outside.join(', ')}`);
+    const key = rs.jira?.key; const tk = (message.match(/\[(T-\d+[^\]]*)\]/) ?? [])[1];
+    const trailers = [];
+    if (key && !/^Refs:/m.test(message)) trailers.push(`Refs: ${key}`);
+    const tkt = tk && rs.tickets?.find?.((t) => t.id === tk.split(/\s/)[0]);
+    if (tkt?.release_type && !/^Release-Type:/m.test(message)) trailers.push(`Release-Type: ${tkt.release_type}`);
+    if (tkt?.release_note && !/^Release-Note:/m.test(message)) trailers.push(`Release-Note: ${tkt.release_note}`);
     execFileSync('git', ['add', '--', ...paths], { stdio: 'inherit' });
-    execFileSync('git', ['commit', '-m', message], { stdio: 'inherit' });
+    execFileSync('git', ['commit', '-m', message, ...(trailers.length ? ['-m', trailers.join('\n')] : [])], { stdio: 'inherit' });
     const sha = git(['rev-parse', 'HEAD']);
     rs.git = { ...(rs.git ?? {}), commits: [...(rs.git?.commits ?? []), sha] }; writeJSON(join(runDir, 'run-state.json'), rs);
     console.log(sha);
@@ -85,6 +92,65 @@ const cmds = {
     rs.cost.push({ agent, model, effort, band, dispatches: 1, cost_delta_usd: delta, at: new Date().toISOString() });
     if (now != null) rs._last_cost_mark = now; writeJSON(f, rs); console.log(JSON.stringify({ delta }));
   },
+  seal(a, b, c) {
+    const fp = (src) => {
+      if (src.startsWith('value=')) return { kind: 'manual', value: src.slice(6) };
+      if (/^https?:\/\//.test(src)) { try { return { kind: 'url', value: sha(execFileSync('curl', ['-sfL', '--max-time', '20', src])) }; } catch { return { kind: 'url', value: null }; } }
+      if (!existsSync(src)) die(`seal source not found: ${src}`);
+      return { kind: 'file', value: sha(readFileSync(src)) };
+    };
+    if (a === '--check') {
+      const f = join(b, 'run-state.json'); const rs = readJSON(f); const out = [];
+      for (const s of rs.seals ?? []) {
+        if (s.kind === 'manual') { out.push({ name: s.name, status: 'manual-recheck', value: s.value }); continue; }
+        const now = fp(s.source).value; out.push({ name: s.name, status: now === null ? 'unreachable' : now === s.value ? 'ok' : 'drifted', source: s.source });
+      }
+      console.log(JSON.stringify(out, null, 2)); if (out.some((o) => o.status === 'drifted')) process.exit(5); return;
+    }
+    if (!a || !b || !c) die('usage: ax seal <runDir> <name> <path|url|value=<v>>  ·  ax seal --check <runDir>');
+    const f = join(a, 'run-state.json'); const rs = readJSON(f); rs.seals = (rs.seals ?? []).filter((s) => s.name !== b);
+    const r = fp(c); rs.seals.push({ name: b, source: c, ...r, at: new Date().toISOString() }); writeJSON(f, rs);
+    console.log(JSON.stringify({ name: b, ...r }));
+  },
+  checks(runDir) {
+    const rs = readJSON(join(runDir, 'run-state.json')); const rows = rs.checks ?? [];
+    const bad = rows.filter((r) => !(r.status === 'run' && r.evidence) && !(r.status === 'waived' && r.waived_by && r.reason));
+    const md = rows.map((r) => `| ${r.name} | ${r.status} | ${r.result ?? ''} | ${r.evidence ?? r.reason ?? r.missing ?? ''} |`).join('\n');
+    console.log(`| check | status | result | evidence / reason |\n|---|---|---|---|\n${md}`);
+    if (bad.length) { console.error(`not cleared (need run+evidence or a human waiver): ${bad.map((r) => r.name).join(', ')}`); process.exit(6); }
+  },
+  status(runDir, ...note) {
+    const rs = readJSON(join(runDir, 'run-state.json')); const f = '.agent-x/STATUS.md'; const cl = '.agent-x/STATUS_CHANGELOG.md';
+    const head = '| run | title | kind(s) | phase | issue | branch | PR | release type | notes |\n|---|---|---|---|---|---|---|---|---|';
+    let t = existsSync(f) ? readFileSync(f, 'utf8') : `# agent-x status\n\n${head}\n\nLast updated:\n`;
+    const kinds = [...new Set((rs.profiles ?? []).map((p) => p.kind ?? p.profile ?? p).flat())].join(', ');
+    const row = `| ${rs.id} | ${rs.task ?? rs.slug} | ${kinds} | ${rs.phase} | ${rs.jira?.key ?? '-'} | ${rs.git?.branch ?? '-'} | ${rs.git?.pr_url ?? '-'} | ${rs.release_type ?? '-'} | ${note.join(' ') || '-'} |`;
+    const lines = t.split('\n'); const i = lines.findIndex((l) => l.startsWith(`| ${rs.id} |`));
+    if (i >= 0) lines[i] = row; else { const h = lines.findIndex((l) => l.startsWith('|---')); lines.splice(h + 1, 0, row); }
+    t = lines.join('\n'); const ev = `- ${new Date().toISOString().slice(0, 10)} — ${rs.id} → ${rs.phase}${note.length ? `: ${note.join(' ')}` : ''}`;
+    const [body, lu = ''] = t.split(/\nLast updated:\n/); const events = [ev, ...lu.split('\n').filter((l) => l.startsWith('- '))];
+    if (events.length > 2) { const old = events.slice(2).map((e) => `## ${e.slice(2)}`).join('\n'); const prev = existsSync(cl) ? readFileSync(cl, 'utf8').replace(/^# .*\n+/, '') : ''; writeFileSync(cl, `# agent-x status changelog\n\n${old}\n${prev}`); }
+    mkdirSync('.agent-x', { recursive: true }); writeFileSync(f, `${body}\nLast updated:\n${events.slice(0, 2).join('\n')}\n`); console.log(row);
+  },
+  lease(runDir, ...pairs) {
+    const want = Object.fromEntries(pairs.map((x) => x.split('='))); const root = '.agent-x/runs'; const clash = [];
+    if (existsSync(root)) for (const d of readdirSync(root)) {
+      const other = join(root, d); if (other === runDir.replace(/\/$/, '') || ['Done', 'Reverted', 'Descoped', 'Released'].includes(readJSON(join(other, 'run-state.json')).phase)) continue;
+      const l = readJSON(join(other, 'env', 'lease.json')); for (const [k, v] of Object.entries(want)) if (l[k] && String(l[k]) === String(v)) clash.push(`${k}=${v} held by ${d}`);
+    }
+    if (clash.length) die(`lease conflict: ${clash.join('; ')}`, 7);
+    const lf = join(runDir, 'env', 'lease.json'); writeJSON(lf, { ...readJSON(lf), ...want }); console.log(JSON.stringify(readJSON(lf)));
+  },
+  train(action, base, integration) {
+    if (action !== 'candidates' || !base || !integration) die('usage: ax train candidates <release-base-ref> <integration-ref>');
+    const keysIn = (range) => { const out = {}; for (const c of git(['log', '--format=%H%x1f%s%x1f%b%x1e', range]).split('\x1e').filter((x) => x.trim())) {
+      const [h, s, b] = c.trim().split('\x1f'); for (const k of (b ?? '').match(/^Refs:\s*(.+)$/gim) ?? []) { const key = k.replace(/^Refs:\s*/i, '').trim(); (out[key] ??= { commits: [], ships_with: [] }).commits.push(`${h.slice(0, 10)} ${s}`);
+        for (const w of (b ?? '').match(/^Ships-with:\s*(.+)$/gim) ?? []) out[key].ships_with.push(...w.replace(/^Ships-with:\s*/i, '').split(/[,\s]+/).filter(Boolean)); } } return out; };
+    const shipped = keysIn(base); const pending = keysIn(`${base}..${integration}`);
+    for (const k of Object.keys(shipped)) delete pending[k];
+    console.log(JSON.stringify(pending, null, 2));
+  },
 };
-if (!cmds[cmd]) die('usage: ax <commit|env|board|size|mapping|cost> ...  (see references/token-budget.md)', 2);
+const sha = (buf) => createHash('sha256').update(buf).digest('hex');
+if (!cmds[cmd]) die('usage: ax <commit|env|board|size|mapping|cost|seal|checks|status|lease|train> ...  (see references/token-budget.md)', 2);
 cmds[cmd](...args);

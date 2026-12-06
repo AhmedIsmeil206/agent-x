@@ -13,7 +13,9 @@ model: haiku
 the task (by package, module, or kind of change).
 
 **Close mode**:
-1. `.agent-x/runs/<id>/LOG.md`: what was built, per-axis scores with evidence pointers, waivers, open risks.
+1. `.agent-x/runs/<id>/LOG.md` in the format of `references/state.md` (Did / Decided + rule / Blocked on / Next
+   session / Files touched; append-only): what was built, per-axis scores with evidence pointers, waivers, open
+   risks, open-question defaults taken.
 2. Mark phases done/partial in PLAN.md.
 3. Lessons: for each root cause (from root-cause-analyst reports), human correction, rejected plan item or repeated blocking finding, append one line
    to `.agent-x/lessons.md`: `- [<date>] <scope>: <rule in imperative form> (run <id>)`. Skip duplicates;

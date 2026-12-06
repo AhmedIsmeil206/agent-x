@@ -32,6 +32,9 @@ Inputs: the failure (finding, test output, bug report, stack trace), the relevan
 6. **Prevention**: a lint rule, type, schema, test or lesson that stops this class returning. Emit it as a
    `lesson` line for `.agent-x/lessons.md`.
 
+Production incidents, rollbacks and escaped bugs also get the RCA document (`references/root-cause.md` §RCA
+document), including **ruled out** hypotheses with the evidence that killed each.
+
 Output: repro · causal chain · root cause (one sentence) · all occurrences · fix spec · regression test · prevention.
 If the root cause lies outside the frozen scope, say so: the orchestrator decides whether to fix it here or
 open a follow-up.

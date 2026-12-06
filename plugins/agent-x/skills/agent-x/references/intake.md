@@ -15,7 +15,10 @@ Pre-fill anything `.agent-x/project.md` or an existing spec already answers and 
 | 6 | design source | **always asked**: "Is there a Figma design?" → Figma link with node (`fileKey:nodeId`), else live URL, screenshots, or `none` (forbidden for design-clone). Confirm any link requirements-reader found |
 | 7 | contracts | endpoints / schemas / events touched, or `none` |
 | 8 | acceptance criteria | ≥1 testable; reject TODO/TBD placeholders — hard fail |
-| 9 | constraints | perf budget, platforms (iOS/Android/min OS), browsers, locales/RTL, or `none` |
+| 9 | constraints | perf budget, platforms (iOS/Android/min OS, macOS/Windows/Linux), browsers, locales/RTL, environments touched (dev/testing/staging/prod), or `none` |
+| 9b | kinds | which profile kinds the change spans (web/mobile/desktop/backend/database/infra/data/library/testing) — pre-filled from the packages touched |
+| 9c | release | expected release type per kind (`release.md` §2) and rollout (flag / % / train / OTA tier), or `decide at plan` |
+| 9d | targets | devices/simulators, browsers, test accounts by label, disposable DB, sandbox cloud account — what verification may use (`platform-verification.md` safety rules) |
 | 11 | base branch | branch from and merge into; suggest repo default |
 | 13 | input | Jira key/URL, spec path/URL, or pasted text → requirements-reader pre-fills the rest |
 | 15 | usage | only if no status-line feed: rough session/weekly limit left |
@@ -24,7 +27,8 @@ Pre-fill anything `.agent-x/project.md` or an existing spec already answers and 
 | 10 | budget | max agent dispatches for the run (default: quick 6, standard 25, full 60) |
 
 Hard fails (stop, ask): no testable AC · design-clone without design source · migration without a
-verifiable source path.
+verifiable source path · the Definition of Ready hard fails in `drift-control.md` §1. Every other gap becomes an
+OPEN_QUESTIONS row with a default and an expiry (`drift-control.md` §3); intake seals the sources (§2).
 
 Output: `.agent-x/runs/<YYMMDD>-<user>-<slug>/run-state.json` with `phase: "Intake"` and `intake.md` mirroring the
 answers. Branch name: see git-workflow.md (git-manager creates it after the PLAN GATE).

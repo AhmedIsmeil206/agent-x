@@ -23,6 +23,13 @@ Rules:
   planned `model` and `effort` per agent into the ticket.
 - Phases are the smallest useful slices in dependency order (contract/types → data layer → units →
   composition → wiring → variants). Backend: schema/migration → repository → service → handler → contract tests.
+  Database: expand → backfill → switch reads → contract, each its own ticket/deploy. Infra: module → lowest env
+  values → plan review → promotion per env. Data: source/contract → staging → marts → backfill. Library: API +
+  types → implementation → consumer tests → version/changelog. Desktop: IPC contract → main → preload → UI.
+- Every ticket carries `kind`, `verification_class`, `release_type`, `release_note` and `ships_with`
+  (`references/tickets.md`); test layers come from `references/testing-strategy.md`.
+- Open questions with a default (`references/drift-control.md` §3) are listed in the plan with their expiry; no
+  ticket may depend on a costly-to-reverse open question.
 - Each phase entry: goal · files · inventory ids · checks that run (from the mode's domain checks) ·
   the axis slice it is responsible for · exit criteria.
 - Apply `.agent-x/lessons.md` items that are relevant; name which ones.
@@ -30,5 +37,6 @@ Rules:
   reverse unknown → write the assumption into the plan so it's visible at the PLAN GATE.
 
 Mandatory **Self-audit** section: unmapped items, missing states, contract gaps, security/perf/RTL/SEO/
-offline/platform risks, test gaps, rollback plan for data migrations. For each: mitigation or open question.
+offline/platform risks, test gaps, rollback plan for data migrations, infra changes and releases, release type
+per kind, environments touched and promotion order. For each: mitigation or open question.
 Then try to falsify the plan once (what would make phase N fail?) and fix what you find.

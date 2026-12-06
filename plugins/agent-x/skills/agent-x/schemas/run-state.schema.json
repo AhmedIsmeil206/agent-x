@@ -32,7 +32,12 @@
         "refactor",
         "fix",
         "design-clone",
-        "spec-only"
+        "spec-only",
+        "testing",
+        "infra-change",
+        "data-change",
+        "release",
+        "qa-batch"
       ]
     },
     "mode": {
@@ -73,7 +78,11 @@
         "Blocked",
         "PR",
         "PRLoop",
-        "Merged"
+        "Merged",
+        "QC",
+        "Released",
+        "Parked",
+        "Superseded"
       ]
     },
     "task": {
@@ -796,6 +805,101 @@
           "type": "string"
         }
       }
+    },
+    "kinds": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "web",
+          "mobile",
+          "desktop",
+          "backend",
+          "database",
+          "infra",
+          "data",
+          "library",
+          "testing"
+        ]
+      }
+    },
+    "release_type": {
+      "type": "string"
+    },
+    "seals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "source",
+          "kind"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "file",
+              "url",
+              "manual"
+            ]
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "at": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "status"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "run",
+              "waived",
+              "unmeasured"
+            ]
+          },
+          "result": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "waived_by": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "missing": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verification_targets": {
+      "type": "object",
+      "description": "devices, browsers, disposable DBs, sandbox accounts the run may use"
     }
   }
 }

@@ -12,9 +12,15 @@ Git is allowed at these points only, each after the human answers the question s
 | merge | after PR review is approved and checks are green | "Merge now? method: squash / merge / rebase" |
 
 Branch: `<feat|fix|refactor|revamp|chore>/<ISSUE-KEY>-<slug>` (no key → `<type>/<run-id>`).
-Commits: conventional, one per ticket (via `ax commit`), issue key in the subject. Cutover config edits get their own commit.
-PR body: Jira link · summary · per-phase changes · axis scores with evidence · root causes fixed · risks ·
-how to test · screenshots (UI) · rollback.
+Commits: conventional, one per ticket (via `ax commit`, which appends `Refs:`, `Release-Type:` and
+`Release-Note:` trailers from run-state), issue key in the subject. Cutover config edits get their own commit.
+PR body: Jira link · summary · per-phase changes · axis scores with evidence · checks run with evidence ·
+**Not run / waived** (with who and why) · open-question defaults taken · root causes fixed · risks · release type
+and rollout · how to test · screenshots / VERIFY report (UI, device) · rollback. Trailers `Refs:` / `Ships-with:` /
+`Release-Note:` go in the PR body too, so a squash merge keeps them. Never claim a check that is not in `checks`.
+Guard hook (`hooks/guard.mjs`, on by default; `Guard: off` in project.md or `AGENTX_GUARD=0`) blocks: commits or
+pushes to protected branches (project.md `Protected:`, default main/master/develop/production/release/*/hotfix/*),
+force-push, `--no-verify`, `git stash`, `reset --hard`/`clean -f`, and reading secret files.
 
 Order is always PR first, merge after approval. Merging the branch before the PR would skip review and CI,
 so the engine will not do it even if asked in the run; it will ask the human to confirm they want to bypass

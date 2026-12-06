@@ -16,7 +16,8 @@ Tier and effort per dispatch are then adjusted by complexity band and session us
 1. Pick the lowest tier that the work allows; state the tier on the ticket (`model_tier`).
 2. **Escalate** one tier after a failed attempt at the current tier (never two levels, never on the first try
    for C0/C1). **Never downgrade** C2 work because budget is low: stop and tell the user instead.
-3. Security, auth, payments, PII, data migrations and production cutover are always C2 regardless of size.
+3. Security, auth, payments, PII, data migrations/backfills, IAM/networking/stateful infra, store binaries and
+   breaking library releases, and production cutover are always C2 regardless of size.
 4. Don't send the same inputs to two agents "to double check" unless the plan calls for a second opinion.
 5. When the session is near its limit (session-limits.md), finish the current C2 step, then prefer checkpoint +
    resume over downgrading.

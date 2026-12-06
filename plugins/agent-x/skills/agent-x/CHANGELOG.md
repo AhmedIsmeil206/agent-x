@@ -42,6 +42,37 @@
 - Any language: profiles/languages.md toolchain map; generic profile covers every language; lint hook formats
   Go, Rust, Kotlin, Swift, Dart, Ruby, PHP, Elixir, C#, C/C++, Scala besides JS/TS and Python.
 
+## 3.0.0 — 2026-12-06
+Any kind of work, and the mobile-app cycle ported into the engine.
+- New profiles: `web-generic` (Vue/Nuxt/Angular/Svelte/Astro/server templates), `mobile-native` (iOS/Android/
+  Flutter), `desktop` (Electron/Tauri/native), `database` (migrations, expand→migrate→contract, backfills),
+  `infra-devops` (Terraform/Pulumi/Helm/K8s/Docker/CI), `data-pipeline` (dbt/Airflow/Spark/ML), `cli-library`
+  (SDKs/CLIs/packages, semver surface), `test-automation` (explore-first test authoring, dynamic-first locators).
+  One run can span several kinds; init detects them.
+- `testing-strategy.md`: required test layers per kind, evidence location, flake policy.
+- `platform-verification.md`: drive the real target per kind (Chrome DevTools, iOS Simulator, ARTEMIS, adb,
+  Maestro, Playwright-Electron, HTTP, disposable DB, plan/diff), safety rules, leases, VERIFY report, known false results.
+- `evidence.md`: run + result or not run with a human waiver given in-session; `HYPOTHESIS` label;
+  cite-or-unknown with `resolve_by`; measurement template; re-read blocking findings before reporting.
+- `drift-control.md`: Definition of Ready per source, `ax seal` / `ax seal --check`, 4-step drift protocol,
+  OPEN_QUESTIONS with default + expiry (costly ones block), never widen a type to absorb contract drift.
+- `release.md` + `/agent-x:release`: trailers (`Refs`, `Ships-with`, `Release-Type`, `Release-Note`), release
+  types per kind, trains by trailer (`ax train candidates`), changelog/notes, ship checklist, post-release watch
+  with rollback first. The engine never ships, applies or publishes.
+- `/agent-x:qa`: batch QA triage → read-only root cause → human triage STOP → file-disjoint fix waves in worktrees
+  → every issue closed in exactly one state. `/agent-x:qc`: regression pack with NOT VERIFIED column, cited manifests.
+- `state.md`: `.agent-x/STATUS.md` (`ax status`), append-only LOG format, resume reading order.
+- `hooks/guard.mjs` (PreToolUse Bash): blocks commits/pushes to protected branches, force-push, `--no-verify`,
+  `git stash`, `reset --hard`/`clean -f`, reading secret files. `Guard: off` / `AGENTX_GUARD=0` to disable.
+- ax: `seal`, `checks`, `status`, `lease`, `train`; `ax commit` appends trailers from run-state.
+- Agents: per-kind driving in qa-tester (+ `author` action), leases in environment, DB/infra/data/library contract
+  checks in integration-tester, desktop/DB/infra/data rules in security-auditor, desktop a11y, reviewer verdict +
+  re-read, RCA document, git-manager worktree/train-pick/train-sync, planner phase orders per kind.
+- `/agent-x:review` diff-driven reviewer fan-out with one verdict; `/agent-x:audit` registry (security, a11y,
+  i18n/RTL, tokens, permissions/scopes/IAM, dependencies/licenses, performance, infra policy, PII).
+- run-state 3.0.0: `kinds`, `seals`, `checks`, `release_type`, `verification_targets`; new phases QC/Released/
+  Parked/Superseded (migrate-run-state upgrades old files).
+
 ## 2.4.0 — 2026-09-28
 - Visual guide ships with the plugin (docs/guide.html) and opens with /agent-x:guide; also docs/index.html in
   the repo for GitHub Pages.

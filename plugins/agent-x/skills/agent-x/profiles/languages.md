@@ -24,6 +24,8 @@ Project commands always win; these are fallbacks to check for (`which` / config 
 When no specific profile exists, `generic.md` applies with these language-neutral rules: follow the project's
 layering (entry/handler → domain/service → data access), validate external input at the boundary with the
 language's usual tool, typed domain errors mapped in one place, no secrets in code, tests beside the project's
-existing tests using its framework. Specific profiles (web-react, mobile-react-native, backend-node,
-backend-python) are refinements, not requirements; add more by copying generic.md (e.g. backend-go,
-mobile-flutter, backend-dotnet).
+existing tests using its framework. Specific profiles are refinements, not requirements: web-react, web-generic,
+mobile-react-native, mobile-native (iOS/Android/Flutter), desktop, backend-node, backend-python, database,
+infra-devops, data-pipeline, cli-library, test-automation. A Go/Java/.NET/Rust/PHP/Ruby service uses `generic.md`
+with `kind: backend` plus backend-node's architecture rules read language-neutrally; add a dedicated profile by
+copying generic.md (e.g. backend-go, backend-dotnet).

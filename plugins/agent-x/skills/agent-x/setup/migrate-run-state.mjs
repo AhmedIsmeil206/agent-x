@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync, copyFileSync } from 'node:fs';
-const CURRENT = '1.6.0';
+const CURRENT = '3.0.0';
 const file = process.argv[2];
 if (!file) { console.error('usage: migrate-run-state.mjs <run-state.json>'); process.exit(2); }
 const s = JSON.parse(readFileSync(file, 'utf8'));
@@ -17,6 +17,7 @@ add('environment', {}); add('follow_ups', []);
 add('discovery', { rounds: 0, frontier_empty: false });
 add('tickets', []); add('bugs', []); add('session', { source: 'unknown' });
 add('autonomy', 'normal'); add('decisions', []);
+add('kinds', []); add('seals', []); add('checks', []); add('verification_targets', {});
 if (s.phase === 'Build' && s.tickets.length === 0) s.decisions.push({ at: new Date().toISOString(), decision: 'migrated from pre-ticket run: remaining PLAN phases treated as one ticket each', by: 'migrate-run-state' });
 s.engine_version = CURRENT;
 writeFileSync(file, JSON.stringify(s, null, 2));

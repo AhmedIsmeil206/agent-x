@@ -17,6 +17,9 @@ inventory_ids: [F-12, F-13]
 test_cases: [TC-003-01 …]       # written by qa-tester BEFORE implementation
 files: planned locked_paths
 band: S | M | L (sizing.md; XL must be split) · signals: [...]
+kind: web | mobile | desktop | backend | database | infra | data | library | testing
+verification_class: structural | interactive | cosmetic-only (platform-verification.md)
+release_type: per release.md §2 · release_note: one user-facing line (or none) · ships_with: [keys]
 model_tier + effort: per agent, from sizing.md (orchestrator may adjust for session usage and outcomes)
 ```
 Sizing: a ticket is demoable on its own and fits one fresh context. Wide mechanical refactors use expand → migrate

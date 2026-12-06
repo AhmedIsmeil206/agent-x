@@ -24,5 +24,11 @@ Other files may only point to the owner, not restate numbers.
 | Old ↔ new mapping | references/migration/mapping.md |
 | Migration track | references/migration/track.md (forasna preset: examples/forasna/) |
 | Design system use | references/design-system.md |
+| Test layers per kind, evidence location, flake policy | references/testing-strategy.md |
+| Driving real targets, safety rules, leases, VERIFY report | references/platform-verification.md |
+| Run + result or waived, HYPOTHESIS, cite-or-unknown, measurement template | references/evidence.md |
+| Definition of Ready, seals, drift protocol, open questions default/expiry | references/drift-control.md |
+| Release types, trailers, trains, QC hand-off, ship checklist, post-release watch | references/release.md |
+| STATUS.md, LOG.md format, resume reading order | references/state.md |
 | Stack conventions | the project first, then profiles/*.md |
 | Each agent's own procedure | agents/<name>.md |

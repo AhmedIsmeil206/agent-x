@@ -14,6 +14,11 @@ Migrations and XL work use at least **balanced**; the user can pick thorough.
 | complexity score → band | `ax size points=5 acs=6 packages=2 contract=1 risk=1 …` |
 | mapping coverage (migrations) | `ax mapping <runDir>` |
 | record cost per dispatch from the usage feed | `ax cost <runDir> <agent> <model> <effort> <band>` |
+| seal / drift-check sources of truth | `ax seal <runDir> <name> <path|url|value=…>` · `ax seal --check <runDir>` |
+| evidence/waiver gate | `ax checks <runDir>` (exit 6 = something not run and not waived) |
+| project status dashboard | `ax status <runDir> [note]` |
+| lease a port/device/db for verification | `ax lease <runDir> port=… device=… db=…` (exit 7 = held by another run) |
+| release candidates by trailer | `ax train candidates <release-base> <integration>` |
 | run-state, LOG.md, lessons.md lines, follow-ups | orchestrator writes them directly (doc-writer only for CONTEXT/ADR drafting in thorough) |
 Git beyond commit (branch, push, PR, CI, review, merge, revert) stays with `git-manager`.
 

@@ -13,6 +13,8 @@ input has no clear user or success measure). Uses the grilling method:
 - **Cap: 3 rounds** (quick: 1, and only when needed). After the cap, remaining open decisions go into the plan as
   explicit, visible assumptions with the recommended answer, and the PLAN GATE lists them for the user to accept.
   The user can say "skip discovery" at any time; record that as a decision.
+- Questions that may stay open while building get a default and an expiry (`drift-control.md` §3); only
+  costly-to-reverse ones block.
 - Anything only a third party can answer → `to-questionnaire`: write `.agent-x/runs/<id>/questions-for-<who>.md`
   and mark dependent tickets `blocked`.
 
@@ -29,6 +31,8 @@ partial success, undo, deletion and what happens to related data.
 **Dependencies** — other teams, APIs, contracts, feature flags, release timing, marketing/support needs.
 **Risk** — what is expensive to reverse; what could hurt users or data; rollout plan (flag, %, beta).
 **Non-functional** — performance budget, accessibility level, supported browsers/devices/OS versions, SEO.
+**Operations** — environments and promotion path, rollout (flag/%/train/OTA), monitoring and alert thresholds,
+rollback plan, data retention/backup, on-call owner, cost budget (infra/data).
 **Acceptance** — who signs off; which ACs are must-have vs nice-to-have.
 
 Output to the planner: resolved decisions, glossary, ADR paths, success metrics, MVP scope, open third-party

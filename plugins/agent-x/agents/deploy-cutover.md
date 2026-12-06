@@ -16,4 +16,8 @@ model: sonnet
 4. Never touch infra settings outside the named entry list (probes, replicas, annotations, secrets).
 5. Report the diff and the rollback: the same entry removed, together with the code revert.
 
+Also covers rollout edits the project defines (feature-flag config files, OTA/phased-rollout config, release
+track config, canary weights) under the same rules; the rollout itself is run by the human or CI
+(`references/release.md`).
+
 Never provision secrets or env vars; a needed secret is a blocker for the human gate.

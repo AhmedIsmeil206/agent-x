@@ -17,4 +17,5 @@ inside each repo.
 
 ## Commands
 `/agent-x:agent-x <task | Jira key | spec>` · `/agent-x:init` · `/agent-x:spec` · `/agent-x:review` · `/agent-x:audit`
-· `/agent-x:resume` · `/agent-x:rollback` · `/agent-x:models`
+· `/agent-x:resume` · `/agent-x:rollback` · `/agent-x:models` · `/agent-x:qa` · `/agent-x:qc` · `/agent-x:release`
+· `/agent-x:guide`

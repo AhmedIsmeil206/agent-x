@@ -11,5 +11,7 @@ s.hooks.PreToolUse ??= [];
 if (!JSON.stringify(s.hooks.PostToolUse).includes('quality-check.mjs')) s.hooks.PostToolUse.push({ matcher: 'Write|Edit|MultiEdit', hooks: [{ type: 'command', command: cmd, timeout: 60 }] });
 const filt = `bash "${join(HERE, '..', 'hooks', 'filter-output.sh')}"`;
 if (!JSON.stringify(s.hooks.PreToolUse).includes('filter-output.sh')) s.hooks.PreToolUse.push({ matcher: 'Bash', hooks: [{ type: 'command', command: filt, timeout: 10 }] });
+const guard = `node "${join(HERE, '..', 'hooks', 'guard.mjs')}"`;
+if (!JSON.stringify(s.hooks.PreToolUse).includes('guard.mjs')) s.hooks.PreToolUse.unshift({ matcher: 'Bash', hooks: [{ type: 'command', command: guard, timeout: 10 }] });
 writeFileSync(f, JSON.stringify(s, null, 2));
 console.log('hook registered in ~/.claude/settings.json (backup: settings.json.agent-x.bak)');

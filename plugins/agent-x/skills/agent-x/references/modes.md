@@ -36,10 +36,16 @@ the final gate is a short summary with test evidence. Escalate if any escalation
 discovery → (source-analyzer if there is existing behavior to preserve) → planner → **PLAN GATE** →
 per ticket (thorough shown; lean/balanced per token-budget.md): qa test-plan → implementer → code-reviewer ∥ qa execute
 → [domain checks] → (blocking → root-cause-analyst → implementer → qa verify) → `ax commit` → final gate → PR → merge.
-Domain checks by profile `kind`:
+Domain checks by profile `kind` (a run spanning several kinds runs each kind's checks):
 - web: a11y-auditor; visual-verifier if a design_source exists
-- mobile: a11y-auditor; visual-verifier if a design_source exists and a simulator is available
+- mobile: a11y-auditor; device verification (platform-verification.md); visual-verifier if a design_source exists and a simulator/device is available
+- desktop: a11y-auditor; per-OS drive; security-auditor when IPC, preload, updater or file access changes
 - backend: security-auditor always; integration-tester for contract changes
+- database: integration-tester (schema diff + consumers + round-trip); security-auditor when PII columns change
+- infra: security-auditor always (IAM, secrets, exposure); integration-tester reviews the plan/diff; deploy-cutover for rollout edits
+- data: integration-tester (schema/contract + downstream consumers + data-quality results)
+- library: integration-tester (public-surface diff vs version bump; scratch-consumer test)
+- testing: qa-tester reviews the new tests (3× green, proven able to fail); code-reviewer on the test code
 
 ## full
 Phase A in parallel: discovery ∥ source-analyzer ∥ design-fetcher → blueprint ∥ product-analyst discovery rounds (cap per token-budget.md)
@@ -61,6 +67,7 @@ Runs context → intake → Phase A → planner and stops at the PLAN GATE with 
 count. No branch, no edits, no git.
 
 ## Escalation triggers (quick/standard → higher)
-New or changed public contract (API schema, props of a shared component, DB schema) · auth, payments,
-PII or permissions touched · a data migration · more than one package · a design fidelity target ·
-the user says "careful" / "production".
+New or changed public contract (API schema, props of a shared component, DB schema, IPC channel, event/topic,
+library export) · auth, payments, PII or permissions touched · a data migration or backfill · IAM, networking,
+DNS, ingress or stateful infra · a store binary / forced update / major version · more than one package or kind ·
+a design fidelity target · the user says "careful" / "production".

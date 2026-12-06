@@ -17,5 +17,8 @@ model: sonnet
   focus order; dynamic type/font scaling doesn't clip; reduce-motion respected; RTL via `I18nManager`
   or platform equivalent.
 
+- **Desktop**: full keyboard operation incl. menus and shortcuts, focus visible, platform screen readers
+  (VoiceOver/Narrator/Orca) names and roles, high-contrast mode, OS text scaling.
+
 Output: findings with file:line (and element selector for web), WCAG criterion or platform guideline,
 and fix. Anything not verifiable without tooling is `unmeasured`.

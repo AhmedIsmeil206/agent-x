@@ -14,5 +14,14 @@ regression, reported bug card, and any "it works but I don't know why" moment.
 5. Each root cause becomes a line in `.agent-x/lessons.md` (via doc-writer) so the planner avoids it next time.
 6. Caps still apply: RCA → fix → verify counts as one back-edge. At the cap, escalate with the analyst's report.
 
+## RCA document (production incidents, rollbacks, escaped bugs → `.agent-x/rca/YYYY-MM-DD-<slug>.md`)
+```
+Summary · impact (who, how many, how long) · timeline (detected → mitigated → fixed, with times)
+Root cause (cited file:line / config / commit) · why it escaped (which gate or test missed it)
+Ruled out (hypotheses tested and the evidence that killed each) · fix (PR) · regression test id
+Prevention (gate/test/hook/lesson added) · won't do (options rejected and why)
+```
+Labels: anything unproven is `HYPOTHESIS:`; the document is cite-or-unknown (`evidence.md` §3).
+
 Quick mode exception: a trivial, fully explained failure (a typo, a missing import the error names) may go
 straight to implementer, but the implementer must state the cause in one line and grep for siblings.
